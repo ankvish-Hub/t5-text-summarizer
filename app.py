@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
@@ -5,7 +6,6 @@ from pydantic import BaseModel
 from transformers import T5ForConditionalGeneration, T5Tokenizer
 import torch
 import re
-import os
 
 # ---------------------------------------------------
 # FastAPI App
@@ -36,15 +36,15 @@ print(f"Using Device : {device}")
 # Load Model Once
 # ---------------------------------------------------
 
-import os
-
 MODEL_PATH = os.getenv(
     "MODEL_ID",
     "Ankvish/t5-text-summarizer"
 )
 
+# Reduce CPU thread usage
 torch.set_num_threads(1)
 
+# Load trained model from Hugging Face
 model = T5ForConditionalGeneration.from_pretrained(
     MODEL_PATH,
     low_cpu_mem_usage=True,
@@ -55,6 +55,8 @@ tokenizer = T5Tokenizer.from_pretrained(MODEL_PATH)
 
 model.to(device)
 model.eval()
+
+print("T5 model loaded successfully!")
 
 # ---------------------------------------------------
 # Request Model
