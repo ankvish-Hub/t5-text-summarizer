@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from transformers import T5ForConditionalGeneration, T5Tokenizer
 import torch
 import re
+import os
 
 # ---------------------------------------------------
 # FastAPI App
@@ -35,9 +36,21 @@ print(f"Using Device : {device}")
 # Load Model Once
 # ---------------------------------------------------
 
-MODEL_PATH = "./saved_summary_model"
+import os
 
-model = T5ForConditionalGeneration.from_pretrained(MODEL_PATH)
+MODEL_PATH = os.getenv(
+    "MODEL_ID",
+    "Ankvish/t5-text-summarizer"
+)
+
+torch.set_num_threads(1)
+
+model = T5ForConditionalGeneration.from_pretrained(
+    MODEL_PATH,
+    low_cpu_mem_usage=True,
+    use_safetensors=True
+)
+
 tokenizer = T5Tokenizer.from_pretrained(MODEL_PATH)
 
 model.to(device)
