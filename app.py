@@ -36,15 +36,13 @@ print(f"Using Device : {device}")
 # Load Model Once
 # ---------------------------------------------------
 
+torch.set_num_threads(1)
+
 MODEL_PATH = os.getenv(
     "MODEL_ID",
     "Ankvish/t5-text-summarizer"
 )
 
-# Reduce CPU thread usage
-torch.set_num_threads(1)
-
-# Load trained model from Hugging Face
 model = T5ForConditionalGeneration.from_pretrained(
     MODEL_PATH,
     low_cpu_mem_usage=True,
@@ -53,10 +51,8 @@ model = T5ForConditionalGeneration.from_pretrained(
 
 tokenizer = T5Tokenizer.from_pretrained(MODEL_PATH)
 
-model.to(device)
+model.to("cpu")
 model.eval()
-
-print("T5 model loaded successfully!")
 
 # ---------------------------------------------------
 # Request Model
